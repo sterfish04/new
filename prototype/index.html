@@ -14,6 +14,7 @@
     button:focus-visible { outline: 3px solid #386957; outline-offset: 3px; }
     button:disabled { cursor: default; }
     .primary { background: #244b3c; color: #fff; }
+    #progress { padding: .6rem .8rem; border-radius: .6rem; background: #e3f1e8; font-variant-numeric: tabular-nums; }
     #choices { display: grid; gap: .5rem; }
     #choices button { text-align: left; }
     #choices .correct { border: 2px solid #286647; background: #e3f1e8; }
@@ -28,6 +29,7 @@
     <section aria-labelledby="lesson">
       <h2 id="lesson">第一回｜從休假聊起</h2>
       <p>先聽對方怎麼過假日，再選一句自然的追問。</p>
+      <p id="progress"></p>
       <div id="practice">
         <button class="primary" id="play" type="button">播放日文</button>
         <p id="audio-status" role="status"></p>
@@ -67,6 +69,7 @@
       }
     ];
 
+    const progress = document.querySelector('#progress');
     const practice = document.querySelector('#practice');
     const play = document.querySelector('#play');
     const audioStatus = document.querySelector('#audio-status');
@@ -77,8 +80,14 @@
     const feedback = document.querySelector('#feedback');
     const next = document.querySelector('#next');
     let index = 0;
+    let answered = 0;
+    let correctCount = 0;
     let finished = false;
     let speech;
+
+    function updateProgress() {
+      progress.textContent = '本輪已答 ' + answered + '／' + questions.length + ' 題 · 答對 ' + correctCount + ' 題';
+    }
 
     function showQuestion() {
       const question = questions[index];
@@ -100,6 +109,9 @@
     function checkAnswer(position) {
       const question = questions[index];
       const correct = position === question.answer;
+      answered += 1;
+      correctCount += Number(correct);
+      updateProgress();
       for (const button of choices.children) button.disabled = true;
       choices.children[question.answer].classList.add('correct');
       if (!correct) choices.children[position].classList.add('incorrect');
@@ -139,6 +151,9 @@
       stopAudio();
       if (finished) {
         index = 0;
+        answered = 0;
+        correctCount = 0;
+        updateProgress();
         finished = false;
         practice.hidden = false;
         showQuestion();
@@ -157,6 +172,7 @@
       next.textContent = '再練一次';
     });
 
+    updateProgress();
     showQuestion();
   </script>
 </body>

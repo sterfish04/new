@@ -15,6 +15,7 @@
     button:disabled { cursor: default; }
     .primary { background: #244b3c; color: #fff; }
     #progress { padding: .6rem .8rem; border-radius: .6rem; background: #e3f1e8; font-variant-numeric: tabular-nums; }
+    .audio-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
     #choices { display: grid; gap: .5rem; }
     #choices button { text-align: left; }
     #choices .correct { border: 2px solid #286647; background: #e3f1e8; }
@@ -32,7 +33,10 @@
       <p>先聽對方怎麼過假日，再選一句自然的追問。</p>
       <p id="progress"></p>
       <div id="practice">
-        <button class="primary" id="play" type="button">播放日文</button>
+        <div class="audio-controls" role="group" aria-label="題目音訊">
+          <button class="primary" id="play" type="button">播放日文</button>
+          <button id="play-slow" type="button">慢速播放題目</button>
+        </div>
         <p id="audio-status" role="status"></p>
         <details id="transcript">
           <summary>看日文原句</summary>
@@ -116,6 +120,7 @@
     const progress = document.querySelector('#progress');
     const practice = document.querySelector('#practice');
     const play = document.querySelector('#play');
+    const playSlow = document.querySelector('#play-slow');
     const audioStatus = document.querySelector('#audio-status');
     const transcript = document.querySelector('#transcript');
     const sentence = document.querySelector('#sentence');
@@ -183,7 +188,7 @@
       window.speechSynthesis?.cancel();
     }
 
-    function speakJapanese(text, status) {
+    function speakJapanese(text, status, rate = 0.85) {
       const synth = window.speechSynthesis;
       if (!synth || typeof SpeechSynthesisUtterance !== 'function') {
         status.textContent = '這個瀏覽器無法朗讀，可以直接閱讀日文。';
@@ -193,7 +198,7 @@
       status.textContent = '';
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'ja-JP';
-      utterance.rate = 0.85;
+      utterance.rate = rate;
       const voice = synth.getVoices().find(item => item.lang.toLowerCase().startsWith('ja'));
       if (voice) utterance.voice = voice;
       utterance.onerror = () => {
@@ -204,6 +209,7 @@
     }
 
     play.addEventListener('click', () => speakJapanese(questions[index].line, audioStatus));
+    playSlow.addEventListener('click', () => speakJapanese(questions[index].line, audioStatus, 0.65));
     playReply.addEventListener('click', () => speakJapanese(questions[index].reply, replyStatus));
 
     next.addEventListener('click', () => {
